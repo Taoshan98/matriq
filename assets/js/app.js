@@ -278,12 +278,43 @@ function renderScrubber(activeIdx) {
     // Center active pill inside horizontal scroll container without scrolling page vertically
     const activePill = pills[activeIdx];
     if (activePill && questionScrubber.scrollWidth > questionScrubber.clientWidth) {
-        const targetScroll = activePill.offsetLeft - (questionScrubber.clientWidth / 2) + (activePill.offsetWidth / 2);
+        const pillLeft = activePill.offsetLeft - questionScrubber.offsetLeft;
+        const targetScroll = pillLeft - (questionScrubber.clientWidth / 2) + (activePill.offsetWidth / 2);
         questionScrubber.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
     }
 }
 
+// Helper: Dynamic Pixel-Accurate Mobile Viewport Sizing (Proportional & Coherent Column Layout)
+function syncMobileViewportLayout() {
+    const vw = (window.visualViewport && window.visualViewport.width) || window.innerWidth || 375;
+    const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 667;
+    if (vw <= 820) {
+        // Fixed vertical chrome: header (44) + scrubber (36) + meta (26) + dock (52) + gaps (28) = 186px
+        const fixedChrome = 186;
+        const availH = Math.max(310, vh - fixedChrome);
+        // Matrix (M) + 2 option rows (2 * 0.22 * M) + gap ≈ 1.45 * M
+        const matrixSize = Math.round(Math.max(220, Math.min(vw - 24, 348, (availH - 14) / 1.45)));
+        const optionH = Math.round(Math.max(52, Math.min(80, matrixSize * 0.22)));
+        const colW = Math.max(matrixSize, Math.min(vw - 24, 290));
+
+        document.documentElement.style.setProperty('--matrix-size', `${matrixSize}px`);
+        document.documentElement.style.setProperty('--option-h', `${optionH}px`);
+        document.documentElement.style.setProperty('--mobile-col-w', `${colW}px`);
+    } else {
+        document.documentElement.style.removeProperty('--matrix-size');
+        document.documentElement.style.removeProperty('--option-h');
+        document.documentElement.style.removeProperty('--mobile-col-w');
+    }
+}
+
+window.addEventListener('resize', syncMobileViewportLayout);
+window.addEventListener('orientationchange', syncMobileViewportLayout);
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncMobileViewportLayout);
+}
+
 function renderQuestion(index) {
+    syncMobileViewportLayout();
     currentIndex = index;
     if (typeof ITEMS === 'undefined' || !ITEMS[index]) return;
     const item = ITEMS[index];
@@ -819,6 +850,7 @@ window.addEventListener('keydown', (e) => {
 
 // App Startup
 window.addEventListener('DOMContentLoaded', () => {
+    syncMobileViewportLayout();
     initThemeAndLang();
     if (new URLSearchParams(window.location.search).get('start') === '1') {
         const startBtnEl = document.getElementById('start-btn');

@@ -54,17 +54,27 @@ def build():
         f.write(i18n_js_content)
     print(f"  [+] assets/js/i18n.js ({os.path.getsize(i18n_js_path):,} bytes)")
 
-    # 3. Assemble root index.html from modular template
+    # 3. Assemble root index.html from modular template with cache-busting build hash
+    import hashlib
+    hasher = hashlib.sha256()
+    for asset_rel in ["assets/css/style.css", "assets/js/app.js", "assets/js/scoring.js", "assets/js/data.js", "assets/js/i18n.js"]:
+        asset_file = ROOT_DIR / asset_rel
+        if asset_file.exists():
+            hasher.update(asset_file.read_bytes())
+    build_hash = hasher.hexdigest()[:10]
+
     template_path = ROOT_DIR / "src" / "templates" / "index.template.html"
     output_path = ROOT_DIR / "index.html"
     
     with open(template_path, "r", encoding="utf-8") as f:
         template = f.read()
 
+    template = template.replace("{{BUILD_HASH}}", build_hash)
+
     with open(output_path, "w", encoding="utf-8") as f:
         f.write(template)
         
-    print(f"  [+] index.html ({os.path.getsize(output_path):,} bytes)")
+    print(f"  [+] index.html ({os.path.getsize(output_path):,} bytes, cache-bust v={build_hash})")
     print("[MatriQ Builder] Build completed successfully.")
 
 if __name__ == "__main__":

@@ -54,6 +54,12 @@
     -webkit-font-smoothing: antialiased;
 }
 
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background-color: var(--bg-main);
     color: var(--text-main);
@@ -62,7 +68,6 @@ body {
     display: flex;
     flex-direction: column;
     transition: background-color 0.2s ease, color 0.2s ease;
-    overflow-x: hidden;
 }
 
 /* Accessibility: skip link & focus ring */
@@ -417,6 +422,7 @@ header {
 }
 
 .question-scrubber {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -571,18 +577,19 @@ header {
     border: 1px solid var(--border-color);
     border-radius: 16px;
     padding: clamp(0.7rem, 1.5vh, 1.15rem);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    display: block;
     box-shadow: var(--shadow-subtle);
     width: 100%;
+    aspect-ratio: 1 / 1;
 }
 
 .matrix-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
     gap: clamp(6px, 1.1vh, 10px);
     width: 100%;
+    height: 100%;
     aspect-ratio: 1 / 1;
 }
 
@@ -590,7 +597,11 @@ header {
     background: var(--bg-cell);
     border: 1px solid var(--border-cell);
     border-radius: 10px;
-    aspect-ratio: 1 / 1;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -706,10 +717,8 @@ header {
 }
 
 .option-card svg {
-    height: 84%;
-    width: auto;
-    max-width: 84%;
-    aspect-ratio: 1 / 1;
+    width: 82%;
+    height: 82%;
     display: block;
 }
 
@@ -1222,38 +1231,41 @@ header {
     /* Active Test Screen — App-Grade Vertical Flow */
     #test-screen {
         margin: 0 auto;
-        max-width: 400px;
+        max-width: var(--matrix-size, 330px);
         width: 100%;
         flex: 1;
-        gap: clamp(0.35rem, 1dvh, 0.65rem);
+        gap: clamp(0.35rem, 0.9dvh, 0.55rem);
         justify-content: flex-start;
         min-width: 0;
     }
 
     /* Question Scrubber Bar */
     .scrubber-bar {
-        padding: 0.25rem 0.32rem;
+        width: 100%;
+        padding: 0.24rem 0.3rem;
         border-radius: 10px;
         flex-shrink: 0;
+        overflow: hidden;
     }
 
     .question-scrubber {
         justify-content: flex-start;
         gap: 5px;
+        -webkit-overflow-scrolling: touch;
     }
 
     .scrubber-pill {
-        flex: 0 0 32px;
-        min-width: 32px;
-        height: clamp(26px, 4dvh, 31px);
-        font-size: 0.76rem;
+        flex: 0 0 31px;
+        min-width: 31px;
+        height: clamp(25px, 3.8dvh, 29px);
+        font-size: 0.75rem;
         border-radius: 7px;
     }
 
     /* Unified Single-Column Workspace */
     .test-workspace {
-        grid-template-columns: 1fr;
-        gap: clamp(0.45rem, 1.4dvh, 0.85rem);
+        grid-template-columns: minmax(0, 1fr);
+        gap: clamp(0.45rem, 1.2dvh, 0.7rem);
         width: 100%;
         margin: auto 0;
         min-width: 0;
@@ -1262,8 +1274,9 @@ header {
     .test-stimulus-pane,
     .test-response-pane,
     .options-section {
-        width: 100%;
+        width: var(--matrix-size, 310px);
         max-width: 100%;
+        margin: 0 auto;
         min-width: 0;
     }
 
@@ -1271,7 +1284,7 @@ header {
         width: 100%;
         max-width: 100%;
         margin: 0 auto;
-        gap: clamp(0.3rem, 0.8dvh, 0.45rem);
+        gap: clamp(0.28rem, 0.7dvh, 0.42rem);
         align-items: center;
         min-width: 0;
     }
@@ -1282,60 +1295,95 @@ header {
     }
 
     .category-tag {
-        font-size: 0.67rem;
+        font-size: 0.65rem;
         padding: 0.2rem 0.45rem;
         border-radius: 6px;
-        max-width: 64%;
+        min-width: 0;
     }
 
     .flag-btn {
-        font-size: 0.71rem;
+        font-size: 0.7rem;
         padding: 0.2rem 0.48rem;
         border-radius: 6px;
     }
 
-    /* 3x3 Matrix Card — Scales Square Width by Viewport Height so Cells NEVER Overflow */
+    /* 3x3 Matrix Card — Explicit Pixel Square with Pinned Absolute Grid (Zero Overflow on WebKit/Blink) */
     .matrix-container {
-        width: 100%;
-        max-width: min(100%, 44dvh);
-        margin: 0 auto;
-        padding: clamp(6px, 1.2dvh, 10px);
-        border-radius: 14px;
+        position: relative !important;
+        display: block !important;
+        width: var(--matrix-size, 310px) !important;
+        height: var(--matrix-size, 310px) !important;
+        min-width: var(--matrix-size, 310px) !important;
+        max-width: var(--matrix-size, 310px) !important;
+        min-height: var(--matrix-size, 310px) !important;
+        max-height: var(--matrix-size, 310px) !important;
+        aspect-ratio: 1 / 1 !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        border-radius: 14px !important;
+        overflow: hidden !important;
+        flex-shrink: 0 !important;
     }
 
     .matrix-grid {
-        gap: clamp(4px, 0.9dvh, 7px);
-        width: 100%;
-        aspect-ratio: 1 / 1;
+        position: absolute !important;
+        top: 9px !important;
+        right: 9px !important;
+        bottom: 9px !important;
+        left: 9px !important;
+        width: auto !important;
+        height: auto !important;
+        aspect-ratio: auto !important;
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-rows: repeat(3, minmax(0, 1fr)) !important;
+        gap: 6px !important;
     }
 
     .matrix-cell {
-        border-radius: 8px;
-        padding: 4px;
+        border-radius: 9px !important;
+        padding: 5px !important;
+        width: 100% !important;
+        height: 100% !important;
+        aspect-ratio: auto !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
     }
 
-    /* Tactile Option Keypad — Full Track Width, Zero Shrinking Bug */
+    .matrix-cell svg {
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        display: block !important;
+    }
+
+    /* Tactile Option Keypad — Aligned 1:1 with Matrix Width */
     .options-title {
         display: none;
     }
 
     .options-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: clamp(6px, 1dvh, 8px);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
         width: 100%;
     }
 
     .options-grid[data-count="6"] {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
     .option-card {
         width: 100%;
-        height: clamp(56px, 9dvh, 84px);
-        aspect-ratio: auto;
+        height: var(--option-h, 68px) !important;
+        min-height: var(--option-h, 68px) !important;
+        max-height: var(--option-h, 68px) !important;
+        aspect-ratio: auto !important;
         border-radius: 11px;
         padding: 5px;
+        overflow: hidden;
     }
 
     .option-card:hover {
@@ -1349,16 +1397,15 @@ header {
     .option-badge {
         top: 4px;
         left: 4px;
-        width: 17px;
-        height: 17px;
-        font-size: 0.62rem;
-        border-radius: 5px;
+        width: 16px;
+        height: 16px;
+        font-size: 0.6rem;
+        border-radius: 4px;
     }
 
     .option-card svg {
-        height: 82%;
-        width: auto;
-        max-width: 82%;
+        width: 78%;
+        height: 78%;
     }
 
     /* Fixed Bottom Navigation Dock (3-Slot Native Bar) */
